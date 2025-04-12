@@ -19,20 +19,20 @@ public class Lexer {
         String s = "";
         for (int i = 0; i < input.length();) {
             if (input.charAt(i) == '*') {
-                tokens.add(new Token(TokenType.STRING, s));
+                tokens.add(new Token(TokenType.TEXT, s));
                 s = "";
                 if (i + 1 < input.length() - 1 && input.charAt(i + 1) == '*') {
-                    tokens.add(new Token(TokenType.BOLD, "**"));
+                    tokens.add(new Token(TokenType.BOLD));
                     i += 2;
                 } else {
-                    tokens.add(new Token(TokenType.ITALIC, "*"));
+                    tokens.add(new Token(TokenType.ITALIC));
                     i++;
                 }
             }
             else if(input.charAt(i) == '`'){
-                tokens.add(new Token(TokenType.STRING, s));
+                tokens.add(new Token(TokenType.TEXT, s));
                 s = "";
-                tokens.add(new Token(TokenType.INLINE_CODE, "`"));
+                tokens.add(new Token(TokenType.INLINE_CODE));
                 i++;
             } 
             else {
@@ -41,9 +41,9 @@ public class Lexer {
             }
         }
         if(s != ""){
-            tokens.add(new Token(TokenType.STRING,s));
+            tokens.add(new Token(TokenType.TEXT,s));
         }
-        tokens.add(new Token(TokenType.EOL, "\\"));
+        tokens.add(new Token(TokenType.EOL));
 
     }
 
