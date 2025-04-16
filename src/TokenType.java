@@ -5,5 +5,6 @@ public enum TokenType {
     INLINE_CODE,
     TEXT,
     EOL,
-    PARAGRAPH // required for parsing
+    PARAGRAPH,// required for parsing
+    EMPTY
 }

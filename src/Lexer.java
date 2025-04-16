@@ -22,17 +22,17 @@ public class Lexer {
                 tokens.add(new Token(TokenType.TEXT, s));
                 s = "";
                 if (i + 1 < input.length() - 1 && input.charAt(i + 1) == '*') {
-                    tokens.add(new Token(TokenType.BOLD));
+                    tokens.add(Token.of(TokenType.BOLD));
                     i += 2;
                 } else {
-                    tokens.add(new Token(TokenType.ITALIC));
+                    tokens.add(Token.of(TokenType.ITALIC));
                     i++;
                 }
             }
             else if(input.charAt(i) == '`'){
                 tokens.add(new Token(TokenType.TEXT, s));
                 s = "";
-                tokens.add(new Token(TokenType.INLINE_CODE));
+                tokens.add(Token.of(TokenType.INLINE_CODE));
                 i++;
             } 
             else {
@@ -43,7 +43,7 @@ public class Lexer {
         if(s != ""){
             tokens.add(new Token(TokenType.TEXT,s));
         }
-        tokens.add(new Token(TokenType.EOL));
+        tokens.add(Token.of(TokenType.EOL));
 
     }
 
@@ -54,6 +54,10 @@ public class Lexer {
         for(Token t : tokens){
             System.out.println(t);
         }
+    }
+
+    public List<Token> getTokens() {
+        return tokens;
     }
 
     // private int findClosingItalic(int index){
