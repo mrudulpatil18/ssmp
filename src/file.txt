@@ -1,0 +1,6 @@
+Hello this is a sample file
+Line 2 **strong text** 
+italic *text* ig
+
+
+inline `code snippet` testing.

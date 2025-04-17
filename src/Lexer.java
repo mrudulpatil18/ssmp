@@ -1,10 +1,6 @@
 import java.util.ArrayList;
 import java.util.List;
 
-// first to paras
-// then to line breaks
-// then tokens ?
-// reverse instead ?
 
 public class Lexer {
 
@@ -59,12 +55,4 @@ public class Lexer {
     public List<Token> getTokens() {
         return tokens;
     }
-
-    // private int findClosingItalic(int index){
-    // while(input.charAt(index) != '*'){
-    // index++;
-    // }
-    // return index;
-    // }
-
 }
