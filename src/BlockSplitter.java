@@ -23,7 +23,9 @@ public class BlockSplitter {
         while (fileScanner.hasNext()) {
             String line = fileScanner.nextLine();
             System.out.println("Parsing Line: " + line);
-            if (line.isBlank()) {
+            if(type == BlockType.CODE_BLOCK){
+                block+=line;
+            }else if (line.isBlank()) {
                 if (block.length() > 0) {
                     this.blocks.add(new Block(type, block));
                     block = "";
@@ -35,9 +37,16 @@ public class BlockSplitter {
             char c = getFirstNonEmpty(line);
             if (c == '#') {
                 type = getHeadingType(line);
-                block += handleHeading(line);
-            }
-            else {
+                block += handleHeading(line, type);
+            } else if (c == '>') {
+                type = getQouteType(line);
+                block += handleQuote(line, type);
+
+            } else if (c == '`') {
+                type = getCodeType(line);
+                block += handleCode(line, type);
+
+            } else {
                 block += line;
             }
         }
@@ -69,14 +78,14 @@ public class BlockSplitter {
         if (hashCount == 0)
             return BlockType.PARAGRAPH;
         if (hashCount > 6)
-            return BlockType.PARAGRAPH;
+            return BlockType.HEADING6;
         if (hashCount < trimmed.length() && trimmed.charAt(hashCount) != ' ') {
             return BlockType.PARAGRAPH;
         }
         return BlockType.valueOf("HEADING" + hashCount);
     }
 
-    String handleHeading(String s) {
+    String handleHeading(String s, BlockType blockType) {
         String trimmed = s.stripLeading();
         int i = 0;
         while (i < trimmed.length() && trimmed.charAt(i) == '#') {
@@ -85,11 +94,53 @@ public class BlockSplitter {
 
         if (i < trimmed.length() && trimmed.charAt(i) == ' ') {
             i++;
-        } else {
-            i = 0;
         }
 
-        return trimmed.substring(i);
+        if (blockType.toString().startsWith("HEADING")) {
+            return trimmed.substring(i);
+        }
+        return s;
+    }
+
+    BlockType getQouteType(String s) {
+        String trimmed = s.stripLeading();
+        if (trimmed.length() > 1 && trimmed.charAt(1) != ' ') {
+            return BlockType.PARAGRAPH;
+        }
+        return BlockType.QUOTE;
+    }
+
+    String handleQuote(String s, BlockType blockType) {
+        String trimmed = s.stripLeading();
+        int i = 1;
+        if (blockType == BlockType.QUOTE) {
+            return trimmed.substring(i);
+        } else {
+            return s;
+        }
+    }
+
+    BlockType getCodeType(String s) {
+        String trimmed = s.stripLeading();
+        int i = 0;
+        while (i < trimmed.length() && trimmed.charAt(i) == '`') {
+            i++;
+        }
+
+        if (i != 3 || (i != trimmed.length() )) {
+            return BlockType.PARAGRAPH;
+        }
+
+        return BlockType.CODE_BLOCK;
+    }
+
+    String handleCode(String s, BlockType type) {
+        String trimmed = s.stripLeading();
+        int i = 3;
+        if (type == BlockType.CODE_BLOCK) {
+            return trimmed.substring(i);
+        }
+        return s;
     }
 
     public void debugBlocks() {
