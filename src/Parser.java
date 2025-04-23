@@ -1,6 +1,5 @@
 import java.util.List;
 
-
 public class Parser {
     private final List<Token> tokens;
     private Node Ast = new Node(Token.of(TokenType.PARAGRAPH));
@@ -10,54 +9,110 @@ public class Parser {
     }
 
     void generateParseTree() {
-        parseLimits(this.Ast, 0, tokens.size()-1);
+        parseLimits(this.Ast, 0, tokens.size() - 1);
         Ast.print(0);
     }
 
-    void parseLimits(Node root, int start, int end){
-        if(end >= this.tokens.size() || start > end){
+    void parseLimits(Node root, int start, int end) {
+        if (end >= this.tokens.size() || start > end) {
             return;
         }
         Token startToken = this.tokens.get(start);
-        if(startToken.type() == TokenType.INLINE_CODE){
-            int closingCode = findClosingTag(start+1,end, startToken.type());
-            if(closingCode == -1){
-                root.newChildNode(new Token(TokenType.TEXT, "`"));
-                parseLimits(root, start+1, end);
-            }else{
-                String codeString = "";
-                for(int i = start + 1; i < closingCode; i++){
-                    codeString += (this.tokens.get(i).value());
-                }
-                Node codeTag = new Node(startToken);
-                codeTag.newChildNode(new Token(TokenType.TEXT, codeString));
-                root.addChildNode(codeTag);
-                parseLimits(root, closingCode+1, end);
-            }
-        }else if(startToken.type() == TokenType.BOLD || startToken.type() == TokenType.ITALIC){
-            int closingTag = findClosingTag(start+1, end, startToken.type());
-            if(closingTag == -1){
-                root.newChildNode(new Token(TokenType.TEXT, startToken.type() == TokenType.ITALIC ? "*" : "**"));
-                parseLimits(root, start+1, end);
-            }else{
-                Node n = new Node(startToken);
-                parseLimits(n, start+1, closingTag-1);
-                root.addChildNode(n);
-                parseLimits(root, closingTag +1, end);
-            }
-        }else{
-            root.newChildNode(startToken);
-            parseLimits(root, start+1, end);
+
+        switch (startToken.type()) {
+            case INLINE_CODE:
+                parseInlineCode(root, start, end, startToken);
+                break;
+            case BOLD:
+            case ITALIC:
+                parseBoldOrItalic(root, start, end, startToken);
+                break;
+            default:
+                parseText(root, start, end, startToken);
+                break;
         }
     }
 
+
+    // if (startToken.type() == TokenType.INLINE_CODE) {
+    // int closingCode = findClosingTag(start + 1, end, startToken.type());
+    // if (closingCode == -1) {
+    // root.newChildNode(new Token(TokenType.TEXT, "`"));
+    // parseLimits(root, start + 1, end);
+    // } else {
+    // String codeString = "";
+    // for (int i = start + 1; i < closingCode; i++) {
+    // codeString += (this.tokens.get(i).value());
+    // }
+    // Node codeTag = new Node(startToken);
+    // codeTag.newChildNode(new Token(TokenType.TEXT, codeString));
+    // root.addChildNode(codeTag);
+    // parseLimits(root, closingCode + 1, end);
+    // }
+    // } else if (startToken.type() == TokenType.BOLD || startToken.type() ==
+    // TokenType.ITALIC) {
+    // int closingTag = findClosingTag(start + 1, end, startToken.type());
+    // if (closingTag == -1) {
+    // root.newChildNode(new Token(TokenType.TEXT, startToken.type() ==
+    // TokenType.ITALIC ? "*" : "**"));
+    // parseLimits(root, start + 1, end);
+    // } else {
+    // Node n = new Node(startToken);
+    // parseLimits(n, start + 1, closingTag - 1);
+    // root.addChildNode(n);
+    // parseLimits(root, closingTag + 1, end);
+    // }
+    // } else {
+    // root.newChildNode(startToken);
+    // parseLimits(root, start + 1, end);
+    // }
+    // }
+
     int findClosingTag(int start, int end, TokenType type) {
-        for (int i = start; i < end; i++) {
+        if (start >= end) {
+            return -1;
+        }
+        for (int i = start; i <= end; i++) {
             if (this.tokens.get(i).type() == type) {
                 return i;
             }
         }
         return -1;
+    }
+
+    void parseInlineCode(Node root, int start, int end, Token startToken) {
+        int closingIndex = findClosingTag(start + 1, end, startToken.type());
+        if (end == -1) {
+            root.newChildNode(new Token(TokenType.TEXT, "`"));
+            parseLimits(root, start + 1, end);
+        } else {
+            String codeString = "";
+            for (int i = start + 1; i < closingIndex; i++) {
+                codeString += (this.tokens.get(i).value());
+            }
+            Node codeTag = new Node(startToken);
+            codeTag.newChildNode(new Token(TokenType.TEXT, codeString));
+            root.addChildNode(codeTag);
+            parseLimits(root, closingIndex + 1, end);
+        }
+    }
+
+    void parseBoldOrItalic(Node root, int start, int end, Token startToken) {
+        int closingTag = findClosingTag(start + 1, end, startToken.type());
+        if (closingTag == -1) {
+            root.newChildNode(new Token(TokenType.TEXT, startToken.type() == TokenType.ITALIC ? "*" : "**"));
+            parseLimits(root, start + 1, end);
+        } else {
+            Node n = new Node(startToken);
+            parseLimits(n, start + 1, closingTag - 1);
+            root.addChildNode(n);
+            parseLimits(root, closingTag + 1, end);
+        }
+    }
+
+    void parseText(Node root, int start, int end, Token startToken) {
+        root.newChildNode(startToken);
+        parseLimits(root, start + 1, end);
     }
 
 }
