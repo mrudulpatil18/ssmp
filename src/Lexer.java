@@ -12,11 +12,11 @@ public class Lexer {
     }
 
     void tokenize() {
-        String s = "";
+        StringBuilder s = new StringBuilder();
         for (int i = 0; i < input.length();) {
             if (input.charAt(i) == '*') {
-                tokens.add(new Token(TokenType.TEXT, s));
-                s = "";
+                tokens.add(new Token(TokenType.TEXT, s.toString()));
+                s.setLength(0);
                 if (i + 1 < input.length() - 1 && input.charAt(i + 1) == '*') {
                     tokens.add(Token.of(TokenType.BOLD));
                     i += 2;
@@ -26,18 +26,18 @@ public class Lexer {
                 }
             }
             else if(input.charAt(i) == '`'){
-                tokens.add(new Token(TokenType.TEXT, s));
-                s = "";
+                tokens.add(new Token(TokenType.TEXT, s.toString()));
+                s.setLength(0);
                 tokens.add(Token.of(TokenType.INLINE_CODE));
                 i++;
             } 
             else {
-                s += input.charAt(i);
+                s.append(input.charAt(i));
                 i++;
             }
         }
-        if(s != ""){
-            tokens.add(new Token(TokenType.TEXT,s));
+        if(!s.isEmpty()){
+            tokens.add(new Token(TokenType.TEXT,s.toString()));
         }
         tokens.add(Token.of(TokenType.EOL));
 

@@ -27,6 +27,7 @@ public class Parser {
             case ITALIC:
                 parseBoldOrItalic(root, start, end, startToken);
                 break;
+            case EOL:
             default:
                 parseText(root, start, end, startToken);
                 break;
@@ -86,12 +87,12 @@ public class Parser {
             root.newChildNode(new Token(TokenType.TEXT, "`"));
             parseLimits(root, start + 1, end);
         } else {
-            String codeString = "";
+            StringBuilder codeString = new StringBuilder();
             for (int i = start + 1; i < closingIndex; i++) {
-                codeString += (this.tokens.get(i).value());
+                codeString.append(this.tokens.get(i).value());
             }
             Node codeTag = new Node(startToken);
-            codeTag.newChildNode(new Token(TokenType.TEXT, codeString));
+            codeTag.newChildNode(new Token(TokenType.TEXT, codeString.toString()));
             root.addChildNode(codeTag);
             parseLimits(root, closingIndex + 1, end);
         }
