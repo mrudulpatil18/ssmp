@@ -1,0 +1,45 @@
+package com.ssmp;
+
+import java.util.ArrayList;
+import java.util.List;
+
+
+public class InlineNode implements TreeNode{
+    private Token token;
+    private List<TreeNode> childNodes = new ArrayList<>();
+
+    public InlineNode(Token token) {
+        this.token = token;
+    }
+
+    public InlineNode(Token token, List<TreeNode> childNodes) {
+        this.token = token;
+        this.childNodes = childNodes;
+    }
+
+    public Token getToken() {
+        return token;
+    }
+
+    @Override
+    public void print(int level) {
+        for (int i = 0; i < level; i++) {
+            System.out.print("\t");
+        }
+        System.out.println(token.value());
+        for (TreeNode child : childNodes) {
+            child.print(level + 1);
+        }
+    }
+
+
+    @Override
+    public List<TreeNode> getChildren() {
+        return childNodes;
+    }
+
+    @Override
+    public void addChild(TreeNode child) {
+        this.childNodes.add(child);
+    }
+}

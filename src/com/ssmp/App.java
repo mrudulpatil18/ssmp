@@ -1,3 +1,4 @@
+package com.ssmp;
 import java.io.File;
 import java.util.Scanner;
 
@@ -22,6 +23,8 @@ public class App {
         bs.generateBlocks();
         bs.debugBlocks();
 
+        MarkdownParser blockParser = new MarkdownParser("src/file.txt");
+        blockParser.generateParseTree();
     }
 
 }

@@ -1,3 +1,5 @@
+package com.ssmp;
+
 public record Token(
         TokenType type,
         String value) {

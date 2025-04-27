@@ -1,3 +1,5 @@
+package com.ssmp;
+
 public record Block(BlockType type, String content) {
     @Override
     public final String toString() {

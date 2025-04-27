@@ -1,3 +1,5 @@
+package com.ssmp;
+
 import java.io.File;
 import java.io.FileNotFoundException;
 import java.util.ArrayList;
@@ -112,6 +114,10 @@ public class BlockSplitter {
         for (Block block : blocks) {
             System.out.println(block);
         }
+    }
+
+    public List<Block> getBlocks() {
+        return blocks;
     }
 
 }

@@ -1,3 +1,5 @@
+package com.ssmp;
+
 // combined with tags / functions for simplicity and less overhead
 public enum TokenType {
     BOLD,
@@ -5,6 +7,5 @@ public enum TokenType {
     INLINE_CODE,
     TEXT,
     EOL,
-    PARAGRAPH,// required for parsing
     EMPTY
 }

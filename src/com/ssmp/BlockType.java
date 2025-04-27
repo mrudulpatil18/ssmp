@@ -1,3 +1,5 @@
+package com.ssmp;
+
 public enum BlockType {
     PARAGRAPH,
     HEADING1,

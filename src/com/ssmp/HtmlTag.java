@@ -1,3 +1,5 @@
+package com.ssmp;
+
 public enum HtmlTag {
     EM("em"),
     STRONG("strong"),

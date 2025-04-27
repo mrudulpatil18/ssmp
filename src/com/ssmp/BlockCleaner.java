@@ -1,3 +1,5 @@
+package com.ssmp;
+
 public class BlockCleaner {
     Block cleanBlock(Block b) {
 
