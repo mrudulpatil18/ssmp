@@ -11,7 +11,6 @@ public class TokenTypeToHtmlTagMapper {
         mapping.put(TokenType.BOLD, HtmlTag.STRONG);
         mapping.put(TokenType.ITALIC, HtmlTag.EM);
         mapping.put(TokenType.INLINE_CODE, HtmlTag.CODE);
-        // TEXT does not have an HTML tag; it's raw text
     }
 
     public static HtmlTag getHtmlTag(TokenType tokenType) {

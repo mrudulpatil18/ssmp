@@ -12,11 +12,15 @@ public class MarkdownParser {
     public MarkdownParser(String fileName) {
         this.fileName = fileName;
     }
+    
+    public List<TreeNode> getBlockTrees() {
+        return blockTrees;
+    }
 
     private void generateCleanBlocks() {
         BlockSplitter bs = new BlockSplitter(fileName);
         bs.generateBlocks();
-        bs.debugBlocks();
+        // bs.debugBlocks();
         bs.getBlocks().stream()
                 .map(block -> bc.cleanBlock(block))
                 .forEach(cleanBlocks::add);
@@ -27,7 +31,7 @@ public class MarkdownParser {
         for(Block b : cleanBlocks){
             Lexer lexer = new Lexer(b.content());
             lexer.tokenize();
-            lexer.debugTokens();
+            // lexer.debugTokens();
 
             Parser parser = new Parser(lexer.getTokens());
             parser.setAstRoot(new BlockNode(b.type()));

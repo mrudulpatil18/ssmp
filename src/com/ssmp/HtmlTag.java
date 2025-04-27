@@ -4,7 +4,6 @@ public enum HtmlTag {
     EM("em"),
     STRONG("strong"),
     CODE("code"),
-    EMPTY(""),
 
     PARAGRAPH("p"),
     HEADING1("h1"),
@@ -13,7 +12,7 @@ public enum HtmlTag {
     HEADING4("h4"),
     HEADING5("h5"),
     HEADING6("h6"),
-    CODE_BLOCK("code"),
+    CODE_BLOCK("code_block"),
     // IMAGE("h1"),
     QUOTE("blockquote");
 
@@ -24,15 +23,15 @@ public enum HtmlTag {
     }
 
     public String open() {
-        if (tag == "code") {
-            return "<pre>" + "<" + tag + ">";
+        if (tag == "code_block") {
+            return "<pre>" + "<code>";
         }
         return "<" + tag + ">";
     }
 
     public String close() {
-        if (tag.equals("code")) {
-            return "</" + tag + ">" + "</pre>";
+        if (tag.equals("code_block")) {
+            return "</code>" + "</pre>";
         }
         return "</" + tag + ">";
     }
