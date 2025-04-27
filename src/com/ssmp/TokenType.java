@@ -6,6 +6,4 @@ public enum TokenType {
     ITALIC,
     INLINE_CODE,
     TEXT,
-    EOL,
-    EMPTY
 }

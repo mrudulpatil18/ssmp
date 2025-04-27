@@ -37,7 +37,6 @@ public class Parser {
             case ITALIC:
                 parseBoldOrItalic(root, start, end, startToken);
                 break;
-            case EOL:
             default:
                 parseText(root, start, end, startToken);
                 break;

@@ -41,8 +41,6 @@ public class Lexer {
         if(!s.isEmpty()){
             tokens.add(new Token(TokenType.TEXT,s.toString()));
         }
-        tokens.add(Token.of(TokenType.EOL));
-
     }
 
     void debugTokens(){

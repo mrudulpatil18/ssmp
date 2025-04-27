@@ -33,4 +33,9 @@ public class BlockNode implements TreeNode {
         }
     }
 
+    @Override
+    public HtmlTag getHTMLTag() {
+        return BlockTypeToHtmlTagMapper.getHtmlTag(blockType);
+    }
+
 }

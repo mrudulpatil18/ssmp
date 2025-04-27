@@ -42,4 +42,9 @@ public class InlineNode implements TreeNode{
     public void addChild(TreeNode child) {
         this.childNodes.add(child);
     }
+
+    @Override
+    public HtmlTag getHTMLTag() {
+        return TokenTypeToHtmlTagMapper.getHtmlTag(token.type());
+    }
 }
