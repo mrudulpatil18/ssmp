@@ -37,12 +37,14 @@ public class Parser {
             case ITALIC:
                 parseBoldOrItalic(root, start, end, startToken);
                 break;
+            case LINK_TEXT_OPEN:
+                parseLink(root, start, end, startToken);
+                break;
             default:
                 parseText(root, start, end, startToken);
                 break;
         }
     }
-
 
     // if (startToken.type() == TokenType.INLINE_CODE) {
     // int closingCode = findClosingTag(start + 1, end, startToken.type());
@@ -82,6 +84,27 @@ public class Parser {
         if (start >= end) {
             return -1;
         }
+        switch (type) {
+            case INLINE_CODE:
+            case ITALIC:
+            case BOLD:
+                for (int i = start; i <= end; i++) {
+                    if (this.tokens.get(i).type() == type) {
+                        return i;
+                    }
+                }
+                break;
+            case URL_OPEN:
+            case LINK_TEXT_OPEN:
+                TokenType closing = TokenType.valueOf(type.toString().replace("OPEN", "CLOSE"));
+                for (int i = start; i <= end; i++) {
+                    if (this.tokens.get(i).type() == closing) {
+                        return i;
+                    }
+                }
+            default:
+                return -1;
+        }
         for (int i = start; i <= end; i++) {
             if (this.tokens.get(i).type() == type) {
                 return i;
@@ -110,7 +133,8 @@ public class Parser {
     void parseBoldOrItalic(TreeNode root, int start, int end, Token startToken) {
         int closingTag = findClosingTag(start + 1, end, startToken.type());
         if (closingTag == -1) {
-            root.addChild(new InlineNode(new Token(TokenType.TEXT, startToken.type() == TokenType.ITALIC ? "*" : "**")));
+            root.addChild(
+                    new InlineNode(new Token(TokenType.TEXT, startToken.type() == TokenType.ITALIC ? "*" : "**")));
             parseLimits(root, start + 1, end);
         } else {
             InlineNode n = new InlineNode(startToken);
@@ -123,5 +147,59 @@ public class Parser {
     void parseText(TreeNode root, int start, int end, Token startToken) {
         root.addChild(new InlineNode(startToken));
         parseLimits(root, start + 1, end);
+    }
+
+    void parseLink(TreeNode root, int start, int end, Token startToken) {
+        int linkClosing = findClosingTag(start + 1, end, startToken.type());
+
+        if (linkClosing == -1 || linkClosing + 1 > end) {
+            root.addChild(new InlineNode(new Token(TokenType.TEXT, "[")));
+            parseLimits(root, start + 1, end);
+            return;
+        }
+
+        // 👇 NEW: Check if token IMMEDIATELY after ] is URL_OPEN (
+        if (tokens.get(linkClosing + 1).type() != TokenType.URL_OPEN) {
+            // Something else after ], not a (
+            root.addChild(new InlineNode(new Token(TokenType.TEXT, "[")));
+            parseLimits(root, start + 1, end);
+            return;
+        }
+
+        int urlEnd = parseUrl(linkClosing + 1, end);
+        if (urlEnd == -1) {
+            root.addChild(new InlineNode(new Token(TokenType.TEXT, "[")));
+            parseLimits(root, start + 1, end);
+            return;
+        }
+
+        // Collect the URL text inside ()
+        StringBuilder url = new StringBuilder();
+        for (int i = linkClosing + 2; i < urlEnd; i++) {
+            url.append(tokens.get(i).value());
+        }
+
+        InlineNode linkNode = new InlineNode(new Token(TokenType.LINK_TEXT_OPEN, url.toString().strip()));
+
+        // Parse link text inside [ ]
+        parseLimits(linkNode, start + 1, linkClosing - 1);
+
+        root.addChild(linkNode);
+
+        // Continue parsing after the closing )
+        parseLimits(root, urlEnd + 1, end);
+    }
+
+    int parseUrl(int start, int end) {
+        if (tokens.get(start).type() != TokenType.URL_OPEN) {
+            return -1;
+        }
+        int urlClosing = findClosingTag(start + 1, end, TokenType.URL_OPEN);
+        if (urlClosing == -1) {
+            return -1;
+        }
+
+        return urlClosing;
+
     }
 }

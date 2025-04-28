@@ -4,6 +4,7 @@ public enum HtmlTag {
     EM("em"),
     STRONG("strong"),
     CODE("code"),
+    LINK("a"),
 
     PARAGRAPH("p"),
     HEADING1("h1"),
@@ -27,6 +28,13 @@ public enum HtmlTag {
             return "<pre>" + "<code>";
         }
         return "<" + tag + ">";
+    }
+
+    public String open(String urlLink){
+        if(this == LINK){
+            return "<a href=\"" + urlLink + "\">";
+        }
+        return open();
     }
 
     public String close() {

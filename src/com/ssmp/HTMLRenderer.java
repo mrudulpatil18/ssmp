@@ -25,6 +25,11 @@ public class HTMLRenderer {
                     TreeNode curr = (TreeNode) obj;
                     if (curr instanceof InlineNode && ((InlineNode) curr).getToken().type() == TokenType.TEXT) {
                         stringBuilder.append(((InlineNode) curr).getToken().value());
+                    } else if (curr instanceof InlineNode
+                            && ((InlineNode) curr).getToken().type() == TokenType.LINK_TEXT_OPEN) {
+                        stringBuilder.append(curr.getHTMLTag().open(((InlineNode) curr).getToken().value()));
+                        visited.push(new CloseMarker(curr));
+                        curr.getChildren().reversed().forEach(node -> visited.push(node));
                     } else {
                         stringBuilder.append(curr.getHTMLTag().open());
                         visited.push(new CloseMarker(curr));

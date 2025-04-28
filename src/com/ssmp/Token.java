@@ -9,6 +9,10 @@ public record Token(
                     case BOLD -> "**";
                     case ITALIC -> "*";
                     case INLINE_CODE -> "`";
+                    case LINK_TEXT_CLOSE -> "]";
+                    case LINK_TEXT_OPEN -> "[";
+                    case URL_OPEN -> "(";
+                    case URL_CLOSE -> ")";
                     default -> null;
                 };
                 return new Token(type, val);

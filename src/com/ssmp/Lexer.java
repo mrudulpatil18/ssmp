@@ -3,7 +3,6 @@ package com.ssmp;
 import java.util.ArrayList;
 import java.util.List;
 
-
 public class Lexer {
 
     private final String input;
@@ -26,28 +25,52 @@ public class Lexer {
                     tokens.add(Token.of(TokenType.ITALIC));
                     i++;
                 }
-            }
-            else if(input.charAt(i) == '`'){
+            } else if (input.charAt(i) == '`') {
                 tokens.add(new Token(TokenType.TEXT, s.toString()));
                 s.setLength(0);
                 tokens.add(Token.of(TokenType.INLINE_CODE));
                 i++;
-            } 
-            else {
+            } else if (input.charAt(i) == '[') {
+                if (!s.isEmpty()) {
+                    tokens.add(new Token(TokenType.TEXT, s.toString()));
+                }
+                s.setLength(0);
+                tokens.add(Token.of(TokenType.LINK_TEXT_OPEN));
+                i++;
+            } else if (input.charAt(i) == ']') {
+                tokens.add(new Token(TokenType.TEXT, s.toString()));
+                s.setLength(0);
+                tokens.add(Token.of(TokenType.LINK_TEXT_CLOSE));
+                i++;
+            } else if (input.charAt(i) == '(') {
+                if (!s.isEmpty()) {
+                    tokens.add(new Token(TokenType.TEXT, s.toString()));
+                }
+                s.setLength(0);
+                tokens.add(Token.of(TokenType.URL_OPEN));
+                i++;
+            } else if (input.charAt(i) == ')') {
+                if (!s.isEmpty()) {
+                    tokens.add(new Token(TokenType.TEXT, s.toString()));
+                }
+                s.setLength(0);
+                tokens.add(Token.of(TokenType.URL_CLOSE));
+                i++;
+            } else {
                 s.append(input.charAt(i));
                 i++;
             }
         }
-        if(!s.isEmpty()){
-            tokens.add(new Token(TokenType.TEXT,s.toString()));
+        if (!s.isEmpty()) {
+            tokens.add(new Token(TokenType.TEXT, s.toString()));
         }
     }
 
-    void debugTokens(){
-        if(tokens.size() == 0){
+    void debugTokens() {
+        if (tokens.size() == 0) {
             System.out.println("No Tokens :(");
         }
-        for(Token t : tokens){
+        for (Token t : tokens) {
             System.out.println(t);
         }
     }

@@ -6,4 +6,8 @@ public enum TokenType {
     ITALIC,
     INLINE_CODE,
     TEXT,
+    LINK_TEXT_OPEN,
+    LINK_TEXT_CLOSE,
+    URL_OPEN,
+    URL_CLOSE
 }
