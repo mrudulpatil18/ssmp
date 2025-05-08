@@ -15,7 +15,9 @@ public enum HtmlTag {
     HEADING6("h6"),
     CODE_BLOCK("code_block"),
     // IMAGE("h1"),
-    QUOTE("blockquote");
+    QUOTE("blockquote"),
+
+    EMPTY("");
 
     private final String tag;
 
@@ -27,12 +29,18 @@ public enum HtmlTag {
         if (tag == "code_block") {
             return "<pre>" + "<code>";
         }
+        if(this == EMPTY){
+            return "";
+        }
         return "<" + tag + ">";
     }
 
     public String open(String urlLink){
         if(this == LINK){
             return "<a href=\"" + urlLink + "\">";
+        }
+        if(this == EMPTY){
+            return "";
         }
         return open();
     }

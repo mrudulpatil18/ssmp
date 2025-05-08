@@ -145,7 +145,7 @@ public class Parser {
     }
 
     void parseText(TreeNode root, int start, int end, Token startToken) {
-        root.addChild(new InlineNode(startToken));
+        root.addChild(new InlineNode(new Token(TokenType.TEXT, startToken.value())));
         parseLimits(root, start + 1, end);
     }
 
