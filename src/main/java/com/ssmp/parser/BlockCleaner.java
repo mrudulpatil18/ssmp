@@ -1,31 +1,15 @@
-package com.ssmp;
+package com.ssmp.parser;
+
+import com.ssmp.model.Block;
 
 public class BlockCleaner {
     Block cleanBlock(Block b) {
 
-        String newContent;
-
-        switch (b.type()) {
-            case HEADING1:
-            case HEADING2:
-            case HEADING3:
-            case HEADING4:
-            case HEADING5:
-            case HEADING6:
-                newContent = handleHeading(b);
-                break;
-
-            case QUOTE:
-                newContent = handleQuote(b);
-                break;
-
-            case CODE_BLOCK:
-            case PARAGRAPH:
-            default:
-                newContent = b.content();
-                break;
-        }
-
+        String newContent = switch (b.type()) {
+            case HEADING1, HEADING2, HEADING3, HEADING4, HEADING5, HEADING6 -> handleHeading(b);
+            case QUOTE -> handleQuote(b);
+            default -> b.content();
+        };
         return new Block(b.type(), newContent);
     }
 

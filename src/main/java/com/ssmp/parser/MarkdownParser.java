@@ -1,4 +1,8 @@
-package com.ssmp;
+package com.ssmp.parser;
+
+import com.ssmp.model.Block;
+import com.ssmp.model.tree.BlockNode;
+import com.ssmp.model.tree.TreeNode;
 
 import java.util.ArrayList;
 import java.util.List;

@@ -1,4 +1,11 @@
-package com.ssmp;
+package com.ssmp.parser;
+
+import com.ssmp.enums.BlockType;
+import com.ssmp.enums.TokenType;
+import com.ssmp.model.tree.BlockNode;
+import com.ssmp.model.Token;
+import com.ssmp.model.tree.InlineNode;
+import com.ssmp.model.tree.TreeNode;
 
 import java.util.List;
 

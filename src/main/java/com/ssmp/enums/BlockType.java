@@ -1,4 +1,4 @@
-package com.ssmp;
+package com.ssmp.enums;
 
 public enum BlockType {
     PARAGRAPH,

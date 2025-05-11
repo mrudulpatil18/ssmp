@@ -1,4 +1,6 @@
-package com.ssmp;
+package com.ssmp.model;
+
+import com.ssmp.enums.TokenType;
 
 public record Token(
         TokenType type,

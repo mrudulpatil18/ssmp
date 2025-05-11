@@ -1,4 +1,7 @@
-package com.ssmp;
+package com.ssmp.mapper;
+
+import com.ssmp.enums.HtmlTag;
+import com.ssmp.enums.TokenType;
 
 import java.util.EnumMap;
 import java.util.Map;

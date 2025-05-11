@@ -1,4 +1,7 @@
-package com.ssmp;
+package com.ssmp.parser;
+
+import com.ssmp.enums.TokenType;
+import com.ssmp.model.Token;
 
 import java.util.ArrayList;
 import java.util.List;

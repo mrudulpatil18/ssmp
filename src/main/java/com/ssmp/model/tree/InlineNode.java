@@ -1,11 +1,15 @@
-package com.ssmp;
+package com.ssmp.model.tree;
+
+import com.ssmp.mapper.TokenTypeToHtmlTagMapper;
+import com.ssmp.enums.HtmlTag;
+import com.ssmp.model.Token;
 
 import java.util.ArrayList;
 import java.util.List;
 
 
-public class InlineNode implements TreeNode{
-    private Token token;
+public class InlineNode implements TreeNode {
+    private final Token token;
     private List<TreeNode> childNodes = new ArrayList<>();
 
     public InlineNode(Token token) {

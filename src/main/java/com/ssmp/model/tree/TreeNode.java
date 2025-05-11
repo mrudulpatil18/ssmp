@@ -1,4 +1,6 @@
-package com.ssmp;
+package com.ssmp.model.tree;
+
+import com.ssmp.enums.HtmlTag;
 
 import java.util.List;
 

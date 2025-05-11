@@ -1,4 +1,6 @@
-package com.ssmp;
+package com.ssmp.model;
+
+import com.ssmp.enums.BlockType;
 
 public record Block(BlockType type, String content) {
     @Override

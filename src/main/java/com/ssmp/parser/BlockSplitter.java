@@ -1,4 +1,7 @@
-package com.ssmp;
+package com.ssmp.parser;
+
+import com.ssmp.enums.BlockType;
+import com.ssmp.model.Block;
 
 import java.io.File;
 import java.io.FileNotFoundException;

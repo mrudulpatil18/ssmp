@@ -1,4 +1,4 @@
-package com.ssmp;
+package com.ssmp.enums;
 
 // combined with tags / functions for simplicity and less overhead
 public enum TokenType {

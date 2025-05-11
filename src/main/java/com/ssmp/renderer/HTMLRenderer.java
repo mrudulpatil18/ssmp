@@ -1,4 +1,8 @@
-package com.ssmp;
+package com.ssmp.renderer;
+
+import com.ssmp.enums.TokenType;
+import com.ssmp.model.tree.InlineNode;
+import com.ssmp.model.tree.TreeNode;
 
 import java.util.List;
 import java.util.Stack;
@@ -12,14 +16,13 @@ public class HTMLRenderer {
         stringBuilder.append("<section>");
     }
 
-    void renderHtml() {
-        blockTrees.stream().forEach(blockTree -> {
+    public void renderHtml() {
+        blockTrees.forEach(blockTree -> {
             Stack<Object> visited = new Stack<>();
             visited.add(blockTree);
             while (!visited.isEmpty()) {
                 Object obj = visited.pop();
-                if (obj instanceof CloseMarker) {
-                    CloseMarker toClose = (CloseMarker) obj;
+                if (obj instanceof CloseMarker toClose) {
                     stringBuilder.append(toClose.getNode().getHTMLTag().close());
                 } else if (obj instanceof TreeNode) {
                     TreeNode curr = (TreeNode) obj;
@@ -29,21 +32,19 @@ public class HTMLRenderer {
                             && ((InlineNode) curr).getToken().type() == TokenType.LINK_TEXT_OPEN) {
                         stringBuilder.append(curr.getHTMLTag().open(((InlineNode) curr).getToken().value()));
                         visited.push(new CloseMarker(curr));
-                        curr.getChildren().reversed().forEach(node -> visited.push(node));
+                        curr.getChildren().reversed().forEach(visited::push);
                     } else {
                         stringBuilder.append(curr.getHTMLTag().open());
                         visited.push(new CloseMarker(curr));
 
-                        curr.getChildren().reversed().forEach(node -> visited.push(node));
+                        curr.getChildren().reversed().forEach(visited::push);
                     }
 
                 }
             }
         });
-
         stringBuilder.append("</section>");
-
-        System.out.println(stringBuilder.toString());
+        System.out.println(stringBuilder);
     }
 }
 

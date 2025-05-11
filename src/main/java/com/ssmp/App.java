@@ -1,9 +1,10 @@
 package com.ssmp;
-import java.io.File;
-import java.util.Scanner;
+
+import com.ssmp.parser.MarkdownParser;
+import com.ssmp.renderer.HTMLRenderer;
 
 public class App {
-    public static void main(String[] args) throws Exception {
+    public static void main(String[] args) {
         // System.out.println("Hello, World!");
         // String s = "Wear `it` in *silence or I'll **honor** you* again.";
         // Lexer lexer = new Lexer(s);
@@ -23,7 +24,7 @@ public class App {
         // bs.generateBlocks();
         // bs.debugBlocks();
 
-        MarkdownParser blockParser = new MarkdownParser("src/file.txt");
+        MarkdownParser blockParser = new MarkdownParser("src/main/resources/examples/file.txt");
         blockParser.generateParseTree();
 
         HTMLRenderer htmlRenderer = new HTMLRenderer(blockParser.getBlockTrees());
