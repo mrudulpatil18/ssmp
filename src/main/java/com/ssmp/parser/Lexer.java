@@ -70,7 +70,7 @@ public class Lexer {
     }
 
     void debugTokens() {
-        if (tokens.size() == 0) {
+        if (tokens.isEmpty()) {
             System.out.println("No Tokens :(");
         }
         for (Token t : tokens) {

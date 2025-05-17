@@ -16,6 +16,7 @@ public enum HtmlTag {
     CODE_BLOCK("code_block"),
     // IMAGE("h1"),
     QUOTE("blockquote"),
+    IMAGE("img"),
 
     EMPTY("");
 

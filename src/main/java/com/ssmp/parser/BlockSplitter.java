@@ -8,6 +8,8 @@ import java.io.FileNotFoundException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Scanner;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 public class BlockSplitter {
     private final Scanner fileScanner;
@@ -40,7 +42,7 @@ public class BlockSplitter {
                     isInCodeBlock = false;
                 } else {
                     // new code block
-                    if (block.length() > 0) {
+                    if (!block.isEmpty()) {
                         blocks.add(new Block(currType, block.toString()));
                         block.setLength(0);
                     }
@@ -54,9 +56,9 @@ public class BlockSplitter {
                 continue;
             }
 
-            // code block & empty lines
-            if (line.isBlank()) {
-                if (block.length() > 0) {
+            // code block & empty lines, image blocks are single lined so break them directly
+            if (line.isBlank() || currType == BlockType.IMAGE) {
+                if (!block.isEmpty()) {
                     this.blocks.add(new Block(currType, block.toString()));
                     block.setLength(0);
                     currType = BlockType.PARAGRAPH;
@@ -71,13 +73,15 @@ public class BlockSplitter {
             }
 
             // start of a new block
-            if (block.length() == 0) {
+            if (block.isEmpty()) {
                 char c = line.stripLeading().charAt(0);
                 if (c == '#') {
                     currType = getHeadingType(line);
                 } else if (c == '>') {
                     currType = getQouteType(line);
-                } else {
+                } else if( c == '!'){
+                    currType = getImageType(line);
+                }else {
                     currType = BlockType.PARAGRAPH;
                 }
             }
@@ -86,7 +90,7 @@ public class BlockSplitter {
         }
 
         // final block
-        if (block.length() > 0) {
+        if (!block.isEmpty()) {
             BlockType type = isInCodeBlock ? BlockType.CODE_BLOCK : currType;
             this.blocks.add(new Block(type, block.toString()));
         }
@@ -111,6 +115,18 @@ public class BlockSplitter {
     BlockType getQouteType(String s) {
         String trimmed = s.stripLeading();
         return (trimmed.length() > 1 && trimmed.charAt(1) == ' ') ? BlockType.QUOTE : BlockType.PARAGRAPH;
+    }
+
+    BlockType getImageType(String s){
+        String trimmed = s.strip();
+        String regex = "!\\[(.*?)\\]\\((.*?)\\)";
+        Pattern pattern = Pattern.compile(regex);
+        Matcher matcher = pattern.matcher(trimmed);
+        if(matcher.matches()){
+            return BlockType.IMAGE;
+        }else{
+            return BlockType.PARAGRAPH;
+        }
     }
 
     public void debugBlocks() {

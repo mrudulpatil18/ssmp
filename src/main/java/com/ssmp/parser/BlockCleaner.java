@@ -8,6 +8,7 @@ public class BlockCleaner {
         String newContent = switch (b.type()) {
             case HEADING1, HEADING2, HEADING3, HEADING4, HEADING5, HEADING6 -> handleHeading(b);
             case QUOTE -> handleQuote(b);
+            case IMAGE -> handleImage(b);
             default -> b.content();
         };
         return new Block(b.type(), newContent);
@@ -44,6 +45,11 @@ public class BlockCleaner {
             cleaned.append('\n');
         }
         return cleaned.toString();
+    }
+
+    String handleImage(Block b) {
+        String trimmed = b.content().strip();
+        return trimmed.substring(1);
     }
 
 }

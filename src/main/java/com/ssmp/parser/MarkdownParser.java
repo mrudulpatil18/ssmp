@@ -10,8 +10,8 @@ import java.util.List;
 public class MarkdownParser {
     private final String fileName;
     private final List<Block> cleanBlocks = new ArrayList<>();
-    private BlockCleaner bc = new BlockCleaner();
-    private List<TreeNode> blockTrees = new ArrayList<>();
+    private final BlockCleaner bc = new BlockCleaner();
+    private final List<TreeNode> blockTrees = new ArrayList<>();
 
     public MarkdownParser(String fileName) {
         this.fileName = fileName;
@@ -26,7 +26,7 @@ public class MarkdownParser {
         bs.generateBlocks();
         // bs.debugBlocks();
         bs.getBlocks().stream()
-                .map(block -> bc.cleanBlock(block))
+                .map(bc::cleanBlock)
                 .forEach(cleanBlocks::add);
     }
 
@@ -35,7 +35,7 @@ public class MarkdownParser {
         for(Block b : cleanBlocks){
             Lexer lexer = new Lexer(b.content());
             lexer.tokenize();
-            // lexer.debugTokens();
+//             lexer.debugTokens();
 
             Parser parser = new Parser(lexer.getTokens());
             parser.setAstRoot(new BlockNode(b.type()));

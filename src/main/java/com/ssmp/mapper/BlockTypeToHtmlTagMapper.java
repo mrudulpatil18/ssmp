@@ -20,6 +20,7 @@ public class BlockTypeToHtmlTagMapper {
         mapping.put(BlockType.HEADING6, HtmlTag.HEADING6);
         mapping.put(BlockType.CODE_BLOCK, HtmlTag.CODE_BLOCK);
         mapping.put(BlockType.QUOTE, HtmlTag.QUOTE);
+        mapping.put(BlockType.IMAGE, HtmlTag.IMAGE);
     }
 
     public static HtmlTag getHtmlTag(BlockType blockType) {

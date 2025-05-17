@@ -24,8 +24,7 @@ public class HTMLRenderer {
                 Object obj = visited.pop();
                 if (obj instanceof CloseMarker toClose) {
                     stringBuilder.append(toClose.getNode().getHTMLTag().close());
-                } else if (obj instanceof TreeNode) {
-                    TreeNode curr = (TreeNode) obj;
+                } else if (obj instanceof TreeNode curr) {
                     if (curr instanceof InlineNode && ((InlineNode) curr).getToken().type() == TokenType.TEXT) {
                         stringBuilder.append(((InlineNode) curr).getToken().value());
                     } else if (curr instanceof InlineNode

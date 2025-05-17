@@ -30,7 +30,7 @@ public class InlineNode implements TreeNode {
         for (int i = 0; i < level; i++) {
             System.out.print("\t");
         }
-        System.out.println(token.value());
+        System.out.println(token.value() + "\t- " + token.type());
         for (TreeNode child : childNodes) {
             child.print(level + 1);
         }
