@@ -13,12 +13,13 @@ public enum HtmlTag {
     HEADING4("h4"),
     HEADING5("h5"),
     HEADING6("h6"),
-    CODE_BLOCK("code_block"),
+    CODE_BLOCK("code"),
     // IMAGE("h1"),
     QUOTE("blockquote"),
     IMAGE("img"),
 
     SECTION("section"),
+    PRE("pre"),
     EMPTY("");
 
     private final String tag;

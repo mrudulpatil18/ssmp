@@ -2,10 +2,7 @@ package com.ssmp.parser;
 
 import com.ssmp.interfaces.RenderableNode;
 import com.ssmp.model.Block;
-import com.ssmp.model.node.BlockQuoteNode;
-import com.ssmp.model.node.CodeBlockNode;
-import com.ssmp.model.node.ImageNode;
-import com.ssmp.model.node.ParagraphNode;
+import com.ssmp.model.node.*;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -46,6 +43,7 @@ public class MarkdownParser {
                 case QUOTE     -> new BlockQuoteNode();
                 case CODE_BLOCK -> new CodeBlockNode();
                 case IMAGE -> new ImageNode();
+                case HEADING1, HEADING2, HEADING3, HEADING4, HEADING5, HEADING6 -> new HeadingNode(b.type());
                 default        -> throw new IllegalArgumentException("Unknown block type");
                 // heading left
             };
