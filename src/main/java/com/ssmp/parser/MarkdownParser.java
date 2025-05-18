@@ -1,8 +1,11 @@
 package com.ssmp.parser;
 
+import com.ssmp.interfaces.RenderableNode;
 import com.ssmp.model.Block;
-import com.ssmp.model.tree.BlockNode;
-import com.ssmp.model.tree.TreeNode;
+import com.ssmp.model.node.BlockQuoteNode;
+import com.ssmp.model.node.CodeBlockNode;
+import com.ssmp.model.node.ImageNode;
+import com.ssmp.model.node.ParagraphNode;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -11,13 +14,13 @@ public class MarkdownParser {
     private final String fileName;
     private final List<Block> cleanBlocks = new ArrayList<>();
     private final BlockCleaner bc = new BlockCleaner();
-    private final List<TreeNode> blockTrees = new ArrayList<>();
+    private final List<RenderableNode> blockTrees = new ArrayList<>();
 
     public MarkdownParser(String fileName) {
         this.fileName = fileName;
     }
     
-    public List<TreeNode> getBlockTrees() {
+    public List<RenderableNode> getBlockTrees() {
         return blockTrees;
     }
 
@@ -38,10 +41,17 @@ public class MarkdownParser {
 //             lexer.debugTokens();
 
             Parser parser = new Parser(lexer.getTokens());
-            parser.setAstRoot(new BlockNode(b.type()));
+            RenderableNode root = switch (b.type()) {
+                case PARAGRAPH -> new ParagraphNode();
+                case QUOTE     -> new BlockQuoteNode();
+                case CODE_BLOCK -> new CodeBlockNode();
+                case IMAGE -> new ImageNode();
+                default        -> throw new IllegalArgumentException("Unknown block type");
+                // heading left
+            };
+            parser.setAstRoot(root);
             parser.generateParseTree();
-
-            blockTrees.add(parser.getAstRoot());
+            blockTrees.add(root);
         }
     }
 

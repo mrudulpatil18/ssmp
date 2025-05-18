@@ -1,5 +1,6 @@
 package com.ssmp.model.tree;
 
+import com.ssmp.interfaces.TreeNode;
 import com.ssmp.mapper.TokenTypeToHtmlTagMapper;
 import com.ssmp.enums.HtmlTag;
 import com.ssmp.model.Token;

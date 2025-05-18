@@ -1,27 +1,30 @@
 package com.ssmp.parser;
 
-import com.ssmp.enums.BlockType;
 import com.ssmp.enums.TokenType;
-import com.ssmp.model.tree.BlockNode;
+import com.ssmp.interfaces.RenderableNode;
+import com.ssmp.mapper.InlineNodeFactory;
+import com.ssmp.model.node.CodeNode;
+import com.ssmp.model.node.LinkNode;
+import com.ssmp.model.node.ParagraphNode;
+import com.ssmp.model.node.TextNode;
 import com.ssmp.model.Token;
-import com.ssmp.model.tree.InlineNode;
-import com.ssmp.model.tree.TreeNode;
+import com.ssmp.interfaces.TreeNode;
 
 import java.util.List;
 
 public class Parser {
     private final List<Token> tokens;
-    private TreeNode Ast = new BlockNode(BlockType.PARAGRAPH);
+    private RenderableNode Ast = new ParagraphNode();
 
     public Parser(List<Token> tokens) {
         this.tokens = tokens;
     }
 
-    public void setAstRoot(TreeNode ast) {
+    public void setAstRoot(RenderableNode ast) {
         Ast = ast;
     }
 
-    public TreeNode getAstRoot() {
+    public RenderableNode getAstRoot() {
         return Ast;
     }
 
@@ -30,7 +33,7 @@ public class Parser {
         Ast.print(0);
     }
 
-    void parseLimits(TreeNode root, int start, int end) {
+    void parseLimits(RenderableNode root, int start, int end) {
         if (end >= this.tokens.size() || start > end) {
             return;
         }
@@ -52,40 +55,6 @@ public class Parser {
                 break;
         }
     }
-
-    // if (startToken.type() == TokenType.INLINE_CODE) {
-    // int closingCode = findClosingTag(start + 1, end, startToken.type());
-    // if (closingCode == -1) {
-    // root.newChildNode(new Token(TokenType.TEXT, "`"));
-    // parseLimits(root, start + 1, end);
-    // } else {
-    // String codeString = "";
-    // for (int i = start + 1; i < closingCode; i++) {
-    // codeString += (this.tokens.get(i).value());
-    // }
-    // Node codeTag = new Node(startToken);
-    // codeTag.newChildNode(new Token(TokenType.TEXT, codeString));
-    // root.addChildNode(codeTag);
-    // parseLimits(root, closingCode + 1, end);
-    // }
-    // } else if (startToken.type() == TokenType.BOLD || startToken.type() ==
-    // TokenType.ITALIC) {
-    // int closingTag = findClosingTag(start + 1, end, startToken.type());
-    // if (closingTag == -1) {
-    // root.newChildNode(new Token(TokenType.TEXT, startToken.type() ==
-    // TokenType.ITALIC ? "*" : "**"));
-    // parseLimits(root, start + 1, end);
-    // } else {
-    // Node n = new Node(startToken);
-    // parseLimits(n, start + 1, closingTag - 1);
-    // root.addChildNode(n);
-    // parseLimits(root, closingTag + 1, end);
-    // }
-    // } else {
-    // root.newChildNode(startToken);
-    // parseLimits(root, start + 1, end);
-    // }
-    // }
 
     int findClosingTag(int start, int end, TokenType type) {
         if (start >= end) {
@@ -120,47 +89,47 @@ public class Parser {
         return -1;
     }
 
-    void parseInlineCode(TreeNode root, int start, int end, Token startToken) {
+    void parseInlineCode(RenderableNode root, int start, int end, Token startToken) {
         int closingIndex = findClosingTag(start + 1, end, startToken.type());
         if (end == -1) {
-            root.addChild(new InlineNode(new Token(TokenType.TEXT, "`")));
+            ((TreeNode)root).addChild(new TextNode(new Token(TokenType.TEXT, "`")));
             parseLimits(root, start + 1, end);
         } else {
             StringBuilder codeString = new StringBuilder();
             for (int i = start + 1; i < closingIndex; i++) {
                 codeString.append(this.tokens.get(i).value());
             }
-            InlineNode codeTag = new InlineNode(startToken);
-            codeTag.addChild(new InlineNode(new Token(TokenType.TEXT, codeString.toString())));
-            root.addChild(codeTag);
+            RenderableNode codeTag = new CodeNode(startToken);
+            ((TreeNode)codeTag).addChild(new TextNode(new Token(TokenType.TEXT, codeString.toString())));
+            ((TreeNode)root).addChild((TreeNode) codeTag);
             parseLimits(root, closingIndex + 1, end);
         }
     }
 
-    void parseBoldOrItalic(TreeNode root, int start, int end, Token startToken) {
+    void parseBoldOrItalic(RenderableNode root, int start, int end, Token startToken) {
         int closingTag = findClosingTag(start + 1, end, startToken.type());
         if (closingTag == -1) {
-            root.addChild(
-                    new InlineNode(new Token(TokenType.TEXT, startToken.type() == TokenType.ITALIC ? "*" : "**")));
+            ((TreeNode)root).addChild(
+                    new TextNode(new Token(TokenType.TEXT, startToken.type() == TokenType.ITALIC ? "*" : "**")));
             parseLimits(root, start + 1, end);
         } else {
-            InlineNode n = new InlineNode(startToken);
+            RenderableNode n = InlineNodeFactory.fromToken(startToken);
             parseLimits(n, start + 1, closingTag - 1);
             root.addChild(n);
             parseLimits(root, closingTag + 1, end);
         }
     }
 
-    void parseText(TreeNode root, int start, int end, Token startToken) {
-        root.addChild(new InlineNode(new Token(TokenType.TEXT, startToken.value())));
+    void parseText(RenderableNode root, int start, int end, Token startToken) {
+        root.addChild(new TextNode(new Token(TokenType.TEXT, startToken.value())));
         parseLimits(root, start + 1, end);
     }
 
-    void parseLink(TreeNode root, int start, int end, Token startToken) {
+    void parseLink(RenderableNode root, int start, int end, Token startToken) {
         int linkClosing = findClosingTag(start + 1, end, startToken.type());
 
         if (linkClosing == -1 || linkClosing + 1 > end) {
-            root.addChild(new InlineNode(new Token(TokenType.TEXT, "[")));
+            root.addChild(new TextNode(new Token(TokenType.TEXT, "[")));
             parseLimits(root, start + 1, end);
             return;
         }
@@ -168,14 +137,14 @@ public class Parser {
         // 👇 NEW: Check if token IMMEDIATELY after ] is URL_OPEN (
         if (tokens.get(linkClosing + 1).type() != TokenType.URL_OPEN) {
             // Something else after ], not a (
-            root.addChild(new InlineNode(new Token(TokenType.TEXT, "[")));
+            root.addChild(new TextNode(new Token(TokenType.TEXT, "[")));
             parseLimits(root, start + 1, end);
             return;
         }
 
         int urlEnd = parseUrl(linkClosing + 1, end);
         if (urlEnd == -1) {
-            root.addChild(new InlineNode(new Token(TokenType.TEXT, "[")));
+            root.addChild(new TextNode(new Token(TokenType.TEXT, "[")));
             parseLimits(root, start + 1, end);
             return;
         }
@@ -186,7 +155,7 @@ public class Parser {
             url.append(tokens.get(i).value());
         }
 
-        InlineNode linkNode = new InlineNode(new Token(TokenType.LINK_TEXT_OPEN, url.toString().strip()));
+        RenderableNode linkNode = new LinkNode(new Token(TokenType.LINK_TEXT_OPEN, url.toString().strip()));
 
         // Parse link text inside [ ]
         parseLimits(linkNode, start + 1, linkClosing - 1);

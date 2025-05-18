@@ -24,4 +24,5 @@ public record Token(
             public final String toString() {
                 return "{\n\ttype: " + type() + ",\n" + "\tvalue: \"" + value() + "\"\n}";   
             }
+
 };

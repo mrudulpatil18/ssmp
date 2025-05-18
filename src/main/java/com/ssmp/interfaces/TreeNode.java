@@ -1,4 +1,4 @@
-package com.ssmp.model.tree;
+package com.ssmp.interfaces;
 
 import com.ssmp.enums.HtmlTag;
 

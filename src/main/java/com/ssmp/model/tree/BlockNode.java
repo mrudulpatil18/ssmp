@@ -1,6 +1,7 @@
 package com.ssmp.model.tree;
 
 import com.ssmp.enums.BlockType;
+import com.ssmp.interfaces.TreeNode;
 import com.ssmp.mapper.BlockTypeToHtmlTagMapper;
 import com.ssmp.enums.HtmlTag;
 
@@ -9,8 +10,8 @@ import java.util.List;
 
 public class BlockNode implements TreeNode {
 
-    private BlockType blockType;
-    private List<TreeNode> childNodes = new ArrayList<>();
+    private final BlockType blockType;
+    private final List<TreeNode> childNodes = new ArrayList<>();
 
     public BlockNode(BlockType blockType) {
         this.blockType = blockType;
