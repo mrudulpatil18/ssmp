@@ -119,7 +119,7 @@ public class BlockSplitter {
 
     BlockType getImageType(String s){
         String trimmed = s.strip();
-        String regex = "!\\[(.*?)\\]\\((.*?)\\)";
+        String regex = "!\\[(.*?)\\]\\((.*?)\\)*";
         Pattern pattern = Pattern.compile(regex);
         Matcher matcher = pattern.matcher(trimmed);
         if(matcher.matches()){

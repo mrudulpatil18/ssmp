@@ -18,6 +18,9 @@ public enum HtmlTag {
     QUOTE("blockquote"),
     IMAGE("img"),
 
+    FIGURE("figure"),
+    FIGCAPTION("figcaption"),
+    SPAN("span"),
     SECTION("section"),
     PRE("pre"),
     EMPTY("");
