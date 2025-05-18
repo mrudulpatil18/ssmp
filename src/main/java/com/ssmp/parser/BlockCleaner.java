@@ -9,6 +9,7 @@ public class BlockCleaner {
             case HEADING1, HEADING2, HEADING3, HEADING4, HEADING5, HEADING6 -> handleHeading(b);
             case QUOTE -> handleQuote(b);
             case IMAGE -> handleImage(b);
+            case LIST_ITEM -> handleListItem(b);
             default -> b.content();
         };
         return new Block(b.type(), newContent);
@@ -50,6 +51,11 @@ public class BlockCleaner {
     String handleImage(Block b) {
         String trimmed = b.content().strip();
         return trimmed.substring(1);
+    }
+
+    String handleListItem(Block b) {
+        String s = b.content().strip();
+        return s.substring(1);
     }
 
 }

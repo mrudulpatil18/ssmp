@@ -81,7 +81,10 @@ public class BlockSplitter {
                     currType = getQuoteType(line);
                 } else if( c == '!'){
                     currType = getImageType(line);
-                }else {
+                }else if(c == '-'){
+                    currType = getListItemType(line);
+                }
+                else {
                     currType = BlockType.PARAGRAPH;
                 }
             }
@@ -119,11 +122,20 @@ public class BlockSplitter {
 
     BlockType getImageType(String s){
         String trimmed = s.strip();
-        String regex = "!\\[(.*?)\\]\\((.*?)\\)*";
+        String regex = "!\\[(.*?)]\\((.*?)\\)*";
         Pattern pattern = Pattern.compile(regex);
         Matcher matcher = pattern.matcher(trimmed);
         if(matcher.matches()){
             return BlockType.IMAGE;
+        }else{
+            return BlockType.PARAGRAPH;
+        }
+    }
+
+    BlockType getListItemType(String s){
+        String trimmed = s.strip();
+        if(trimmed.startsWith("- ")){
+            return BlockType.LIST_ITEM;
         }else{
             return BlockType.PARAGRAPH;
         }

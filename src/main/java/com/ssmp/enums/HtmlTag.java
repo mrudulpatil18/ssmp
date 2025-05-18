@@ -14,7 +14,8 @@ public enum HtmlTag {
     HEADING5("h5"),
     HEADING6("h6"),
     CODE_BLOCK("code"),
-    // IMAGE("h1"),
+    UNORDERED_LIST("ul"),
+    LIST_ITEM("li"),
     QUOTE("blockquote"),
     IMAGE("img"),
 

@@ -1,5 +1,6 @@
 package com.ssmp.parser;
 
+import com.ssmp.enums.BlockType;
 import com.ssmp.interfaces.RenderableNode;
 import com.ssmp.model.Block;
 import com.ssmp.model.node.*;
@@ -30,27 +31,50 @@ public class MarkdownParser {
                 .forEach(cleanBlocks::add);
     }
 
-    public void generateParseTree(){
+    public void generateParseTree() {
         generateCleanBlocks();
-        for(Block b : cleanBlocks){
-            Lexer lexer = new Lexer(b.content());
-            lexer.tokenize();
-//             lexer.debugTokens();
+        int i = 0;
+        while (i < cleanBlocks.size()) {
+            Block b = cleanBlocks.get(i);
 
-            Parser parser = new Parser(lexer.getTokens());
-            RenderableNode root = switch (b.type()) {
-                case PARAGRAPH -> new ParagraphNode();
-                case QUOTE     -> new BlockQuoteNode();
-                case CODE_BLOCK -> new CodeBlockNode();
-                case IMAGE -> new ImageNode();
-                case HEADING1, HEADING2, HEADING3, HEADING4, HEADING5, HEADING6 -> new HeadingNode(b.type());
-                default        -> throw new IllegalArgumentException("Unknown block type");
-                // heading left
-            };
-            parser.setAstRoot(root);
-            parser.generateParseTree();
-            blockTrees.add(root);
+            if (b.type() == BlockType.LIST_ITEM) {
+                UnorderedListNode list = new UnorderedListNode();
+
+                while (i < cleanBlocks.size() && cleanBlocks.get(i).type() == BlockType.LIST_ITEM) {
+                    Block itemBlock = cleanBlocks.get(i++);
+                    Lexer lexer = new Lexer(itemBlock.content());
+                    lexer.tokenize();
+
+                    Parser parser = new Parser(lexer.getTokens());
+                    ListItem item = new ListItem();
+                    parser.setAstRoot(item);
+                    parser.generateParseTree();
+
+                    list.addChild(item);
+                }
+
+                blockTrees.add(list);
+            } else {
+                Lexer lexer = new Lexer(b.content());
+                lexer.tokenize();
+
+                Parser parser = new Parser(lexer.getTokens());
+                RenderableNode root = switch (b.type()) {
+                    case PARAGRAPH -> new ParagraphNode();
+                    case QUOTE     -> new BlockQuoteNode();
+                    case CODE_BLOCK -> new CodeBlockNode();
+                    case IMAGE -> new ImageNode();
+                    case HEADING1, HEADING2, HEADING3, HEADING4, HEADING5, HEADING6 -> new HeadingNode(b.type());
+                    default        -> throw new IllegalArgumentException("Unknown block type");
+                };
+
+                parser.setAstRoot(root);
+                parser.generateParseTree();
+                blockTrees.add(root);
+                i++;
+            }
         }
     }
+
 
 }

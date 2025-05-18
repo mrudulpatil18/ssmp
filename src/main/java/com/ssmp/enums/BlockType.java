@@ -10,5 +10,7 @@ public enum BlockType {
     HEADING6,
     CODE_BLOCK,
     IMAGE,
-    QUOTE
+    QUOTE,
+    UNORDERED_LIST,
+    LIST_ITEM
 }

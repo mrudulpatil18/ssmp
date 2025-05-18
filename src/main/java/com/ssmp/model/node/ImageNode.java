@@ -2,7 +2,6 @@ package com.ssmp.model.node;
 
 import com.ssmp.enums.BlockType;
 import com.ssmp.enums.HtmlTag;
-import com.ssmp.interfaces.RenderableNode;
 import com.ssmp.model.node.helper.AbstractBlockNode;
 import com.ssmp.model.tree.InlineNode;
 import com.ssmp.renderer.RendererContext;

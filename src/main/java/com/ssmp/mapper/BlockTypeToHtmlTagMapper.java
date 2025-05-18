@@ -21,6 +21,8 @@ public class BlockTypeToHtmlTagMapper {
         mapping.put(BlockType.CODE_BLOCK, HtmlTag.CODE_BLOCK);
         mapping.put(BlockType.QUOTE, HtmlTag.QUOTE);
         mapping.put(BlockType.IMAGE, HtmlTag.IMAGE);
+        mapping.put(BlockType.LIST_ITEM, HtmlTag.LIST_ITEM);
+        mapping.put(BlockType.UNORDERED_LIST, HtmlTag.UNORDERED_LIST);
     }
 
     public static HtmlTag getHtmlTag(BlockType blockType) {

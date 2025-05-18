@@ -11,5 +11,4 @@ public class App {
         HTMLRenderer htmlRenderer = new HTMLRenderer(blockParser.getBlockTrees());
         htmlRenderer.renderHtml();
     }
-
 }
