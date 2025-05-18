@@ -31,7 +31,7 @@ public class BlockCleaner {
 
     String handleQuote(Block b) {
         String s = b.content();
-        String[] lines = s.split("\n");
+        String[] lines = s.split(">");
         StringBuilder cleaned = new StringBuilder();
         for (String line : lines) {
             String trimmed = line.stripLeading();
@@ -42,7 +42,7 @@ public class BlockCleaner {
             } else {
                 cleaned.append(trimmed);
             }
-            cleaned.append('\n');
+            cleaned.append('‹');
         }
         return cleaned.toString();
     }

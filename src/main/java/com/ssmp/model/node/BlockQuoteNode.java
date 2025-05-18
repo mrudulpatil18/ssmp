@@ -16,12 +16,27 @@ public class BlockQuoteNode extends AbstractBlockNode {
 
     @Override
     public void render(RendererContext ctx) {
-        ctx.openTag(getHTMLTag(), Collections.emptyMap());
-        ctx.openTag(HtmlTag.PARAGRAPH, Collections.emptyMap());
-        for(TreeNode node: getChildren()) {
-            ((RenderableNode)node).render(ctx);
+        ctx.openTag(getHTMLTag(), Collections.emptyMap()); // <blockquote>
+
+        StringBuilder buffer = new StringBuilder();
+        for (TreeNode node : getChildren()) {
+            if (!(node instanceof RenderableNode renderable)) continue;
+
+            RendererContext tempCtx = new RendererContext();
+            renderable.render(tempCtx);
+            buffer.append(tempCtx.getOutput());
         }
-        ctx.closeTag(HtmlTag.PARAGRAPH);
+
+        String[] paragraphs = buffer.toString().split("‹");
+        for (String para : paragraphs) {
+            if (!para.isBlank()) {
+                ctx.openTag(HtmlTag.PARAGRAPH, Collections.emptyMap());
+                ctx.appendHtml(para.strip());
+                ctx.closeTag(HtmlTag.PARAGRAPH);
+            }
+        }
+
         ctx.closeTag(getHTMLTag());
     }
+
 }

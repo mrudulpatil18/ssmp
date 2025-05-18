@@ -3,13 +3,13 @@ package com.ssmp.model.node;
 import com.ssmp.interfaces.RenderableNode;
 import com.ssmp.interfaces.TreeNode;
 import com.ssmp.model.Token;
-import com.ssmp.model.tree.InlineNode;
+import com.ssmp.model.node.helper.AbstractInlineNode;
 import com.ssmp.renderer.RendererContext;
 
 import java.util.HashMap;
 import java.util.Map;
 
-public class LinkNode extends InlineNode implements RenderableNode {
+public class LinkNode extends AbstractInlineNode {
 
     public LinkNode(Token token) {
         super(token);

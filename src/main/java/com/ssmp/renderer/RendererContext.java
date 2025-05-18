@@ -31,6 +31,10 @@ public class RendererContext {
         html.append(escape(value));
     }
 
+    public void appendHtml(String value) {
+        html.append(value);
+    }
+
     private String escape(String value) {
         return value.replace("&", "&amp;")
                 .replace("<", "&lt;")

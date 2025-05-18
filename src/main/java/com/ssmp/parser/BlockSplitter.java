@@ -78,7 +78,7 @@ public class BlockSplitter {
                 if (c == '#') {
                     currType = getHeadingType(line);
                 } else if (c == '>') {
-                    currType = getQouteType(line);
+                    currType = getQuoteType(line);
                 } else if( c == '!'){
                     currType = getImageType(line);
                 }else {
@@ -112,7 +112,7 @@ public class BlockSplitter {
         return BlockType.valueOf("HEADING" + hashCount);
     }
 
-    BlockType getQouteType(String s) {
+    BlockType getQuoteType(String s) {
         String trimmed = s.stripLeading();
         return (trimmed.length() > 1 && trimmed.charAt(1) == ' ') ? BlockType.QUOTE : BlockType.PARAGRAPH;
     }
