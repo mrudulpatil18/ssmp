@@ -22,7 +22,10 @@ public class ImageNode extends AbstractBlockNode {
         String url = linkNode.getToken().value();
         String altText =((InlineNode) linkNode.getChildren().getFirst()).getToken().value();
 
-        InlineNode textNode = ((InlineNode) this.getChildren().get(1));
+        InlineNode textNode = null;
+        if(this.getChildren().size() > 1){
+            textNode = ((InlineNode) this.getChildren().get(1));
+        }
 
         attributes.put("src", url);
         attributes.put("alt", altText);

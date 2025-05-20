@@ -21,7 +21,7 @@ public class Lexer {
             if (input.charAt(i) == '*') {
                 tokens.add(new Token(TokenType.TEXT, s.toString()));
                 s.setLength(0);
-                if (i + 1 < input.length() - 1 && input.charAt(i + 1) == '*') {
+                if (i + 1 <= input.length() - 1 && input.charAt(i + 1) == '*') {
                     tokens.add(Token.of(TokenType.BOLD));
                     i += 2;
                 } else {
