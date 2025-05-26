@@ -12,8 +12,7 @@ import com.ssmp.interfaces.TreeNode;
 
 import java.util.List;
 
-public class Parser {
-    private final List<Token> tokens;
+public class Parser { private final List<Token> tokens;
     private RenderableNode Ast = new ParagraphNode();
 
     public Parser(List<Token> tokens) {
@@ -44,8 +43,9 @@ public class Parser {
                 parseInlineCode(root, start, end, startToken);
                 break;
             case BOLD:
+            case SIDENOTE:
             case ITALIC:
-                parseBoldOrItalic(root, start, end, startToken);
+                parseSimple(root, start, end, startToken);
                 break;
             case LINK_TEXT_OPEN:
                 parseLink(root, start, end, startToken);
@@ -62,6 +62,7 @@ public class Parser {
         }
         switch (type) {
             case INLINE_CODE:
+            case SIDENOTE:
             case ITALIC:
             case BOLD:
                 for (int i = start; i <= end; i++) {
@@ -92,7 +93,7 @@ public class Parser {
     void parseInlineCode(RenderableNode root, int start, int end, Token startToken) {
         int closingIndex = findClosingTag(start + 1, end, startToken.type());
         if (end == -1) {
-            ((TreeNode)root).addChild(new TextNode(new Token(TokenType.TEXT, "`")));
+            root.addChild(new TextNode(new Token(TokenType.TEXT, "`")));
             parseLimits(root, start + 1, end);
         } else {
             StringBuilder codeString = new StringBuilder();
@@ -100,17 +101,17 @@ public class Parser {
                 codeString.append(this.tokens.get(i).value());
             }
             RenderableNode codeTag = new CodeNode(startToken);
-            ((TreeNode)codeTag).addChild(new TextNode(new Token(TokenType.TEXT, codeString.toString())));
-            ((TreeNode)root).addChild((TreeNode) codeTag);
+            codeTag.addChild(new TextNode(new Token(TokenType.TEXT, codeString.toString())));
+            root.addChild(codeTag);
             parseLimits(root, closingIndex + 1, end);
         }
     }
 
-    void parseBoldOrItalic(RenderableNode root, int start, int end, Token startToken) {
+    void parseSimple(RenderableNode root, int start, int end, Token startToken) {
         int closingTag = findClosingTag(start + 1, end, startToken.type());
         if (closingTag == -1) {
-            ((TreeNode)root).addChild(
-                    new TextNode(new Token(TokenType.TEXT, startToken.type() == TokenType.ITALIC ? "*" : "**")));
+            root.addChild(
+                    new TextNode(new Token(TokenType.TEXT, startToken.value())));
             parseLimits(root, start + 1, end);
         } else {
             RenderableNode n = InlineNodeFactory.fromToken(startToken);
@@ -170,12 +171,7 @@ public class Parser {
         if (tokens.get(start).type() != TokenType.URL_OPEN) {
             return -1;
         }
-        int urlClosing = findClosingTag(start + 1, end, TokenType.URL_OPEN);
-        if (urlClosing == -1) {
-            return -1;
-        }
-
-        return urlClosing;
+        return findClosingTag(start + 1, end, TokenType.URL_OPEN);
 
     }
 }

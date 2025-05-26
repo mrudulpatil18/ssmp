@@ -59,7 +59,13 @@ public class Lexer {
                 s.setLength(0);
                 tokens.add(Token.of(TokenType.URL_CLOSE));
                 i++;
-            } else {
+            } else if (input.charAt(i) == '=' && i + 1 <= input.length() - 1 && input.charAt(i + 1) == '=') {
+                tokens.add(new Token(TokenType.TEXT, s.toString()));
+                s.setLength(0);
+                tokens.add(Token.of(TokenType.SIDENOTE));
+                i += 2;
+            }
+            else {
                 s.append(input.charAt(i));
                 i++;
             }

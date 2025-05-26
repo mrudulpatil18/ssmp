@@ -22,6 +22,8 @@ public enum HtmlTag {
     FIGURE("figure"),
     FIGCAPTION("figcaption"),
     SPAN("span"),
+    LABEL("label"),
+    INPUT("input"),
     SECTION("section"),
     PRE("pre"),
     EMPTY("");

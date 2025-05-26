@@ -15,14 +15,14 @@ public record Token(
                     case LINK_TEXT_OPEN -> "[";
                     case URL_OPEN -> "(";
                     case URL_CLOSE -> ")";
+                    case SIDENOTE -> "==";
                     default -> null;
                 };
                 return new Token(type, val);
             }
 
             @Override
-            public final String toString() {
+            public String toString() {
                 return "{\n\ttype: " + type() + ",\n" + "\tvalue: \"" + value() + "\"\n}";   
             }
-
-};
+}

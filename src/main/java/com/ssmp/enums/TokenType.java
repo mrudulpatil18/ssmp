@@ -10,4 +10,5 @@ public enum TokenType {
     LINK_TEXT_CLOSE,
     URL_OPEN,
     URL_CLOSE,
+    SIDENOTE
 }
