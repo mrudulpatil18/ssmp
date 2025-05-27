@@ -9,6 +9,6 @@ public class App {
         blockParser.generateParseTree();
 
         HTMLRenderer htmlRenderer = new HTMLRenderer(blockParser.getBlockTrees());
-        htmlRenderer.renderHtml();
+        System.out.println(htmlRenderer.renderHtml());
     }
 }

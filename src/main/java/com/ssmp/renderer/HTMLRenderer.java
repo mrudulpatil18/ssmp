@@ -13,7 +13,7 @@ public class HTMLRenderer {
         this.blockTrees = blockTrees;
     }
 
-    public void renderHtml() {
+    public String renderHtml() {
         RendererContext context = new RendererContext();
         context.openTag(HtmlTag.SECTION, Collections.emptyMap());
 
@@ -21,6 +21,6 @@ public class HTMLRenderer {
              node.render(context);
         }
         context.closeTag(HtmlTag.SECTION);
-        System.out.println(context.getOutput());
+        return context.getFormattedOutput();
     }
 }

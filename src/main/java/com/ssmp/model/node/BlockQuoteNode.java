@@ -24,7 +24,7 @@ public class BlockQuoteNode extends AbstractBlockNode {
 
             RendererContext tempCtx = new RendererContext();
             renderable.render(tempCtx);
-            buffer.append(tempCtx.getOutput());
+            buffer.append(tempCtx.getFormattedOutput());
         }
 
         String[] paragraphs = buffer.toString().split("‹");

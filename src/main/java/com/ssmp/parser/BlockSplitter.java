@@ -46,6 +46,7 @@ public class BlockSplitter {
                         blocks.add(new Block(currType, block.toString()));
                         block.setLength(0);
                     }
+                    block.append(line.replace("```", "").concat("‹"));
                     isInCodeBlock = true;
                 }
                 continue;

@@ -18,9 +18,9 @@ public class ImageNode extends AbstractBlockNode {
     @Override
     public void render(RendererContext ctx){
         Map<String, String> attributes = new HashMap<>();
-        InlineNode linkNode = ((InlineNode)this.getChildren().getFirst());
+        InlineNode linkNode = ((InlineNode)this.getChildren().get(0));
         String url = linkNode.getToken().value();
-        String altText =((InlineNode) linkNode.getChildren().getFirst()).getToken().value();
+        String altText =((InlineNode) linkNode.getChildren().get(0)).getToken().value();
 
         InlineNode textNode = null;
         if(this.getChildren().size() > 1){

@@ -41,8 +41,8 @@ public class RendererContext {
                 .replace(">", "&gt;");
     }
 
-    public String getOutput() {
-        return html.toString();
+    public String getFormattedOutput() {
+        return html.toString().replace("\n","<br>");
     }
 
 }
