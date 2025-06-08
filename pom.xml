@@ -4,7 +4,7 @@
 
     <modelVersion>4.0.0</modelVersion>
 
-    <groupId>net.github.mrudulsp.ssmp</groupId>
+    <groupId>com.ssmp</groupId>
     <artifactId>ssmp</artifactId>
     <version>1.0.0</version>
 

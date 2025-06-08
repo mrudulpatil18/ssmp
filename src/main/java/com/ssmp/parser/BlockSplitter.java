@@ -5,23 +5,33 @@ import com.ssmp.model.Block;
 
 import java.io.File;
 import java.io.FileNotFoundException;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Scanner;
+import java.util.*;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 public class BlockSplitter {
-    private final Scanner fileScanner;
+    private final Scanner scanner;
     private final List<Block> blocks = new ArrayList<>();
 
+    // Constructor for file input
     public BlockSplitter(String fileName) {
         File file = new File(fileName);
         try {
-            this.fileScanner = new Scanner(file);
+            this.scanner = new Scanner(file);
         } catch (FileNotFoundException e) {
             throw new RuntimeException("File not found: " + fileName, e);
         }
+    }
+
+    // Constructor for raw string input
+    public BlockSplitter(String markdownText, boolean isRawText) {
+        if (!isRawText) throw new IllegalArgumentException("Use this constructor only for raw string input");
+        this.scanner = new Scanner(markdownText);
+    }
+
+    // Factory method for clarity
+    public static BlockSplitter fromString(String markdownText) {
+        return new BlockSplitter(markdownText, true);
     }
 
     public void generateBlocks() {
@@ -29,11 +39,10 @@ public class BlockSplitter {
         BlockType currType = BlockType.PARAGRAPH;
         boolean isInCodeBlock = false;
 
-        while (fileScanner.hasNext()) {
-            String line = fileScanner.nextLine();
+        while (scanner.hasNextLine()) {
+            String line = scanner.nextLine();
             System.out.println("Parsing Line: " + line);
 
-            // check if starts with ```
             if (line.strip().startsWith("```")) {
                 if (isInCodeBlock) {
                     // end of code block
@@ -57,53 +66,46 @@ public class BlockSplitter {
                 continue;
             }
 
-            // code block & empty lines, image blocks are single lined so break them directly
             if (line.isBlank() || currType == BlockType.IMAGE) {
                 if (!block.isEmpty()) {
-                    this.blocks.add(new Block(currType, block.toString()));
+                    blocks.add(new Block(currType, block.toString()));
                     block.setLength(0);
                     currType = BlockType.PARAGRAPH;
                 }
                 continue;
             }
 
-            // handle new line if EOL
             String trimmed = line.stripTrailing();
             if (!trimmed.isEmpty() && trimmed.charAt(trimmed.length() - 1) == '\\') {
                 line = trimmed.substring(0, trimmed.length() - 1).concat("\n");
             }
 
-            // start of a new block
             if (block.isEmpty()) {
                 char c = line.stripLeading().charAt(0);
                 if (c == '#') {
                     currType = getHeadingType(line);
                 } else if (c == '>') {
                     currType = getQuoteType(line);
-                } else if( c == '!'){
+                } else if (c == '!') {
                     currType = getImageType(line);
-                }else if(c == '-'){
+                } else if (c == '-') {
                     currType = getListItemType(line);
-                }
-                else {
+                } else {
                     currType = BlockType.PARAGRAPH;
                 }
             }
-            block.append(line);
 
+            block.append(line);
         }
 
-        // final block
         if (!block.isEmpty()) {
             BlockType type = isInCodeBlock ? BlockType.CODE_BLOCK : currType;
-            this.blocks.add(new Block(type, block.toString()));
+            blocks.add(new Block(type, block.toString()));
         }
     }
 
-    // find better way
-    BlockType getHeadingType(String s) {
+    private BlockType getHeadingType(String s) {
         String trimmed = s.stripLeading();
-
         int hashCount = 0;
         while (hashCount < trimmed.length() && trimmed.charAt(hashCount) == '#') {
             hashCount++;
@@ -113,33 +115,26 @@ public class BlockSplitter {
                 (hashCount < trimmed.length() && trimmed.charAt(hashCount) != ' ')) {
             return BlockType.PARAGRAPH;
         }
+
         return BlockType.valueOf("HEADING" + hashCount);
     }
 
-    BlockType getQuoteType(String s) {
+    private BlockType getQuoteType(String s) {
         String trimmed = s.stripLeading();
         return (trimmed.length() > 1 && trimmed.charAt(1) == ' ') ? BlockType.QUOTE : BlockType.PARAGRAPH;
     }
 
-    BlockType getImageType(String s){
+    private BlockType getImageType(String s) {
         String trimmed = s.strip();
-        String regex = "!\\[(.*?)]\\((.*?)\\)*";
+        String regex = "!\\[(.*?)]\\((.*?)\\)";
         Pattern pattern = Pattern.compile(regex);
         Matcher matcher = pattern.matcher(trimmed);
-        if(matcher.matches()){
-            return BlockType.IMAGE;
-        }else{
-            return BlockType.PARAGRAPH;
-        }
+        return matcher.matches() ? BlockType.IMAGE : BlockType.PARAGRAPH;
     }
 
-    BlockType getListItemType(String s){
+    private BlockType getListItemType(String s) {
         String trimmed = s.strip();
-        if(trimmed.startsWith("- ")){
-            return BlockType.LIST_ITEM;
-        }else{
-            return BlockType.PARAGRAPH;
-        }
+        return trimmed.startsWith("- ") ? BlockType.LIST_ITEM : BlockType.PARAGRAPH;
     }
 
     public void debugBlocks() {
@@ -151,5 +146,4 @@ public class BlockSplitter {
     public List<Block> getBlocks() {
         return blocks;
     }
-
 }

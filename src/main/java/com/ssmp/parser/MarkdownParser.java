@@ -10,22 +10,42 @@ import java.util.List;
 
 public class MarkdownParser {
     private final String fileName;
+    private final String markdownText;
     private final List<Block> cleanBlocks = new ArrayList<>();
     private final BlockCleaner bc = new BlockCleaner();
     private final List<RenderableNode> blockTrees = new ArrayList<>();
 
+    // Constructor for file-based input
     public MarkdownParser(String fileName) {
         this.fileName = fileName;
+        this.markdownText = null;
     }
-    
+
+    // Constructor for string-based input
+    public MarkdownParser(String fileName, String markdownText) {
+        this.fileName = fileName;
+        this.markdownText = markdownText;
+    }
+
+    public static MarkdownParser fromString(String markdownText) {
+        return new MarkdownParser(null, markdownText);
+    }
+
     public List<RenderableNode> getBlockTrees() {
         return blockTrees;
     }
 
     private void generateCleanBlocks() {
-        BlockSplitter bs = new BlockSplitter(fileName);
+        BlockSplitter bs;
+        if (markdownText != null) {
+            bs = BlockSplitter.fromString(markdownText);
+        } else {
+            bs = new BlockSplitter(fileName);
+        }
+
         bs.generateBlocks();
         // bs.debugBlocks();
+
         bs.getBlocks().stream()
                 .map(bc::cleanBlock)
                 .forEach(cleanBlocks::add);
@@ -75,6 +95,4 @@ public class MarkdownParser {
             }
         }
     }
-
-
 }

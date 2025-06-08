@@ -8,7 +8,6 @@ import com.ssmp.model.node.LinkNode;
 import com.ssmp.model.node.ParagraphNode;
 import com.ssmp.model.node.TextNode;
 import com.ssmp.model.Token;
-import com.ssmp.interfaces.TreeNode;
 
 import java.util.List;
 
