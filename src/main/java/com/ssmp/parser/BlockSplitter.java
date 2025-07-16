@@ -55,12 +55,12 @@ public class BlockSplitter {
                         blocks.add(new Block(currType, block.toString()));
                         block.setLength(0);
                     }
-                    block.append(line.replace("```", "").concat("‹"));
+                    // Remove the special character concatenation
+                    block.append(line.replace("```", ""));
                     isInCodeBlock = true;
                 }
                 continue;
             }
-
             if (isInCodeBlock) {
                 block.append(line).append('\n');
                 continue;

@@ -1,8 +1,10 @@
 package com.ssmp.parser;
 
 import com.ssmp.enums.BlockType;
+import com.ssmp.enums.TokenType;
 import com.ssmp.interfaces.RenderableNode;
 import com.ssmp.model.Block;
+import com.ssmp.model.Token;
 import com.ssmp.model.node.*;
 
 import java.util.ArrayList;
@@ -75,21 +77,31 @@ public class MarkdownParser {
 
                 blockTrees.add(list);
             } else {
-                Lexer lexer = new Lexer(b.content());
-                lexer.tokenize();
-
-                Parser parser = new Parser(lexer.getTokens());
                 RenderableNode root = switch (b.type()) {
                     case PARAGRAPH -> new ParagraphNode();
                     case QUOTE     -> new BlockQuoteNode();
-                    case CODE_BLOCK -> new CodeBlockNode();
+                    case CODE_BLOCK -> {
+                        CodeBlockNode codeBlockNode = new CodeBlockNode();
+                        // Add content directly as text node without lexing
+                        TextNode textNode = new TextNode(new Token(TokenType.TEXT, b.content()));
+                        codeBlockNode.addChild(textNode);
+                        yield codeBlockNode;
+                    }
                     case IMAGE -> new ImageNode();
                     case HEADING1, HEADING2, HEADING3, HEADING4, HEADING5, HEADING6 -> new HeadingNode(b.type());
                     default        -> throw new IllegalArgumentException("Unknown block type");
                 };
 
-                parser.setAstRoot(root);
-                parser.generateParseTree();
+                // Skip lexing/parsing for code blocks
+                if (b.type() != BlockType.CODE_BLOCK) {
+                    Lexer lexer = new Lexer(b.content());
+                    lexer.tokenize();
+
+                    Parser parser = new Parser(lexer.getTokens());
+                    parser.setAstRoot(root);
+                    parser.generateParseTree();
+                }
+
                 blockTrees.add(root);
                 i++;
             }
