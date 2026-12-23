@@ -5,3 +5,4 @@ out/
 .idea/
 *.iml
 todo.txt
+.DS_Store

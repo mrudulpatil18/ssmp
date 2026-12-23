@@ -3,15 +3,16 @@ package com.ssmp.parser;
 import com.ssmp.enums.TokenType;
 import com.ssmp.interfaces.RenderableNode;
 import com.ssmp.mapper.InlineNodeFactory;
+import com.ssmp.model.Token;
 import com.ssmp.model.node.CodeNode;
 import com.ssmp.model.node.LinkNode;
 import com.ssmp.model.node.ParagraphNode;
 import com.ssmp.model.node.TextNode;
-import com.ssmp.model.Token;
 
 import java.util.List;
 
-public class Parser { private final List<Token> tokens;
+public class Parser {
+    private final List<Token> tokens;
     private RenderableNode Ast = new ParagraphNode();
 
     public Parser(List<Token> tokens) {
@@ -28,7 +29,6 @@ public class Parser { private final List<Token> tokens;
 
     void generateParseTree() {
         parseLimits(this.Ast, 0, tokens.size() - 1);
-        Ast.print(0);
     }
 
     void parseLimits(RenderableNode root, int start, int end) {
@@ -56,42 +56,34 @@ public class Parser { private final List<Token> tokens;
     }
 
     int findClosingTag(int start, int end, TokenType type) {
-        if (start >= end) {
+        if (start > end || start < 0 || end >= this.tokens.size()) {
             return -1;
         }
-        switch (type) {
-            case INLINE_CODE:
-            case SIDENOTE:
-            case ITALIC:
-            case BOLD:
+        return switch (type) {
+            case INLINE_CODE, SIDENOTE, ITALIC, BOLD -> {
                 for (int i = start; i <= end; i++) {
                     if (this.tokens.get(i).type() == type) {
-                        return i;
+                        yield i;
                     }
                 }
-                break;
-            case URL_OPEN:
-            case LINK_TEXT_OPEN:
+                yield -1;
+            }
+            case URL_OPEN, LINK_TEXT_OPEN -> {
                 TokenType closing = TokenType.valueOf(type.toString().replace("OPEN", "CLOSE"));
                 for (int i = start; i <= end; i++) {
                     if (this.tokens.get(i).type() == closing) {
-                        return i;
+                        yield i;
                     }
                 }
-            default:
-                return -1;
-        }
-        for (int i = start; i <= end; i++) {
-            if (this.tokens.get(i).type() == type) {
-                return i;
+                yield -1;
             }
-        }
-        return -1;
+            default -> -1;
+        };
     }
 
     void parseInlineCode(RenderableNode root, int start, int end, Token startToken) {
         int closingIndex = findClosingTag(start + 1, end, startToken.type());
-        if (end == -1) {
+        if (closingIndex == -1) {
             root.addChild(new TextNode(new Token(TokenType.TEXT, "`")));
             parseLimits(root, start + 1, end);
         } else {
@@ -109,8 +101,7 @@ public class Parser { private final List<Token> tokens;
     void parseSimple(RenderableNode root, int start, int end, Token startToken) {
         int closingTag = findClosingTag(start + 1, end, startToken.type());
         if (closingTag == -1) {
-            root.addChild(
-                    new TextNode(new Token(TokenType.TEXT, startToken.value())));
+            root.addChild(new TextNode(new Token(TokenType.TEXT, startToken.value())));
             parseLimits(root, start + 1, end);
         } else {
             RenderableNode n = InlineNodeFactory.fromToken(startToken);
@@ -134,9 +125,7 @@ public class Parser { private final List<Token> tokens;
             return;
         }
 
-        // 👇 NEW: Check if token IMMEDIATELY after ] is URL_OPEN (
         if (tokens.get(linkClosing + 1).type() != TokenType.URL_OPEN) {
-            // Something else after ], not a (
             root.addChild(new TextNode(new Token(TokenType.TEXT, "[")));
             parseLimits(root, start + 1, end);
             return;
@@ -149,28 +138,22 @@ public class Parser { private final List<Token> tokens;
             return;
         }
 
-        // Collect the URL text inside ()
         StringBuilder url = new StringBuilder();
         for (int i = linkClosing + 2; i < urlEnd; i++) {
             url.append(tokens.get(i).value());
         }
 
         RenderableNode linkNode = new LinkNode(new Token(TokenType.LINK_TEXT_OPEN, url.toString().strip()));
-
-        // Parse link text inside [ ]
         parseLimits(linkNode, start + 1, linkClosing - 1);
-
         root.addChild(linkNode);
 
-        // Continue parsing after the closing )
         parseLimits(root, urlEnd + 1, end);
     }
 
     int parseUrl(int start, int end) {
-        if (tokens.get(start).type() != TokenType.URL_OPEN) {
+        if (start > end || start < 0 || start >= tokens.size() || tokens.get(start).type() != TokenType.URL_OPEN) {
             return -1;
         }
         return findClosingTag(start + 1, end, TokenType.URL_OPEN);
-
     }
 }

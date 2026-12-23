@@ -18,61 +18,60 @@ public class Lexer {
     void tokenize() {
         StringBuilder s = new StringBuilder();
         for (int i = 0; i < input.length();) {
-            if (input.charAt(i) == '*') {
-                tokens.add(new Token(TokenType.TEXT, s.toString()));
-                s.setLength(0);
-                if (i + 1 <= input.length() - 1 && input.charAt(i + 1) == '*') {
+            char ch = input.charAt(i);
+            if (ch == '\\' && i + 1 < input.length() && isEscapable(input.charAt(i + 1))) {
+                s.append(input.charAt(i + 1));
+                i += 2;
+            } else if (ch == '*') {
+                flushText(s);
+                if (i + 1 < input.length() && input.charAt(i + 1) == '*') {
                     tokens.add(Token.of(TokenType.BOLD));
                     i += 2;
                 } else {
                     tokens.add(Token.of(TokenType.ITALIC));
                     i++;
                 }
-            } else if (input.charAt(i) == '`') {
-                tokens.add(new Token(TokenType.TEXT, s.toString()));
-                s.setLength(0);
+            } else if (ch == '`') {
+                flushText(s);
                 tokens.add(Token.of(TokenType.INLINE_CODE));
                 i++;
-            } else if (input.charAt(i) == '[') {
-                if (!s.isEmpty()) {
-                    tokens.add(new Token(TokenType.TEXT, s.toString()));
-                }
-                s.setLength(0);
+            } else if (ch == '[') {
+                flushText(s);
                 tokens.add(Token.of(TokenType.LINK_TEXT_OPEN));
                 i++;
-            } else if (input.charAt(i) == ']') {
-                tokens.add(new Token(TokenType.TEXT, s.toString()));
-                s.setLength(0);
+            } else if (ch == ']') {
+                flushText(s);
                 tokens.add(Token.of(TokenType.LINK_TEXT_CLOSE));
                 i++;
-            } else if (input.charAt(i) == '(') {
-                if (!s.isEmpty()) {
-                    tokens.add(new Token(TokenType.TEXT, s.toString()));
-                }
-                s.setLength(0);
+            } else if (ch == '(') {
+                flushText(s);
                 tokens.add(Token.of(TokenType.URL_OPEN));
                 i++;
-            } else if (input.charAt(i) == ')') {
-                if (!s.isEmpty()) {
-                    tokens.add(new Token(TokenType.TEXT, s.toString()));
-                }
-                s.setLength(0);
+            } else if (ch == ')') {
+                flushText(s);
                 tokens.add(Token.of(TokenType.URL_CLOSE));
                 i++;
-            } else if (input.charAt(i) == '=' && i + 1 <= input.length() - 1 && input.charAt(i + 1) == '=') {
-                tokens.add(new Token(TokenType.TEXT, s.toString()));
-                s.setLength(0);
+            } else if (ch == '=' && i + 1 < input.length() && input.charAt(i + 1) == '=') {
+                flushText(s);
                 tokens.add(Token.of(TokenType.SIDENOTE));
                 i += 2;
-            }
-            else {
-                s.append(input.charAt(i));
+            } else {
+                s.append(ch);
                 i++;
             }
         }
+        flushText(s);
+    }
+
+    private void flushText(StringBuilder s) {
         if (!s.isEmpty()) {
             tokens.add(new Token(TokenType.TEXT, s.toString()));
+            s.setLength(0);
         }
+    }
+
+    private boolean isEscapable(char c) {
+        return c == '*' || c == '`' || c == '[' || c == ']' || c == '(' || c == ')' || c == '=' || c == '\\';
     }
 
     void debugTokens() {

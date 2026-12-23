@@ -8,9 +8,8 @@ import com.ssmp.model.node.helper.AbstractInlineNode;
 import com.ssmp.renderer.RendererContext;
 
 import java.util.Collections;
-import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.Map;
-import java.util.UUID;
 
 public class SideNoteNode extends AbstractInlineNode {
 
@@ -20,14 +19,15 @@ public class SideNoteNode extends AbstractInlineNode {
 
     @Override
     public void render(RendererContext ctx) {
-        Map<String, String> labelAttributes = new HashMap<>();
+        String id = ctx.nextSidenoteId();
+
+        Map<String, String> labelAttributes = new LinkedHashMap<>();
         labelAttributes.put("class", "margin-toggle sidenote-number");
-        String id = "sn-" + UUID.randomUUID();
         labelAttributes.put("for", id);
         ctx.openTag(HtmlTag.LABEL, labelAttributes);
         ctx.closeTag(HtmlTag.LABEL);
 
-        Map<String, String> inputAttributes = new HashMap<>();
+        Map<String, String> inputAttributes = new LinkedHashMap<>();
         inputAttributes.put("class", "margin-toggle");
         inputAttributes.put("id", id);
         inputAttributes.put("type", "checkbox");

@@ -39,37 +39,10 @@ public enum HtmlTag {
     }
 
     public boolean isSelfClosing() {
-        return this==IMAGE;
+        return this == IMAGE;
     }
 
     public boolean isEmpty() {
         return this == EMPTY;
     }
-
-//    public String open() {
-//        if (tag == "code_block") {
-//            return "<pre>" + "<code>";
-//        }
-//        if(this == EMPTY){
-//            return "";
-//        }
-//        return "<" + tag + ">";
-//    }
-//
-//    public String open(String urlLink){
-//        if(this == LINK){
-//            return "<a href=\"" + urlLink + "\">";
-//        }
-//        if(this == EMPTY){
-//            return "";
-//        }
-//        return open();
-//    }
-//
-//    public String close() {
-//        if (tag.equals("code_block")) {
-//            return "</code>" + "</pre>";
-//        }
-//        return "</" + tag + ">";
-//    }
 }
